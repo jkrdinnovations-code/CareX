@@ -31,11 +31,15 @@ jobs:
       - name: Decode upload keystore
         run: |
           mkdir -p "$HOME/.android"
-          echo "${{ secrets.CAREX_KEYSTORE_BASE64 }}" | base64 -d > "$HOME/.android/my-upload-key.jks"
+          printf "%s" "${{ secrets.CAREX_KEYSTORE_BASE64 }}" | tr -d '[:space:]' | base64 -d > "$HOME/.android/my-upload-key.jks"
+          ls -lh "$HOME/.android/my-upload-key.jks"
+          KEYSTORE_PATH="$HOME/.android/my-upload-key.jks"
+          echo "KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          echo "ORG_GRADLE_PROJECT_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
 
       - name: Build signed release AAB
         env:
-          KEYSTORE_PATH: ${{ runner.home }}/.android/my-upload-key.jks
+          KEYSTORE_PATH: ${{ env.KEYSTORE_PATH }}
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
