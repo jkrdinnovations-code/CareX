@@ -1,7 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    alias(libs.plugins.kotlin.serialization) // இருந்தா வச்சுக்கோங்க, இல்லாட்டி இந்த வரியை நீக்கலாம்
     alias(libs.plugins.google.devtools.ksp)
     alias(libs.plugins.secrets)
 }
