@@ -1,0 +1,46 @@
+name: Build Care X Release AAB
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+    paths-ignore:
+      - ".github/**"
+      - "README.md"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Decode upload keystore
+        run: |
+          mkdir -p "$HOME/.android"
+          echo "${{ secrets.CAREX_KEYSTORE_BASE64 }}" | base64 -d > "$HOME/.android/my-upload-key.jks"
+
+      - name: Build signed release AAB
+        env:
+          KEYSTORE_PATH: ${{ runner.home }}/.android/my-upload-key.jks
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: ./gradlew bundleRelease --no-daemon
+
+      - name: Upload AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: carex-release-aab
+          path: app/build/outputs/bundle/release/app-release.aab
+          retention-days: 14
+          
