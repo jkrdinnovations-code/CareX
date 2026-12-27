@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Care X</string>
+    <string name="widget_x_label">Care X — Widget X (4×2)</string>
+    <string name="widget_x_description">Live device health, temperature, storage, and memory snapshot with 1-tap Run X access.</string>
+</resources>

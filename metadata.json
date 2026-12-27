@@ -1,0 +1,6 @@
+{
+  "name": "Care X",
+  "description": "All-in-One Smart Phone Care by JK RD INNOVATIONS (JK LABS TN-57). Zero login, zero ads, local-only privacy-first device diagnostics and care.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
