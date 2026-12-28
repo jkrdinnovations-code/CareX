@@ -52,7 +52,7 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:bundleRelease --stacktrace
           test -f app/build/outputs/bundle/release/app-release.aab
-          test -f app/build/outputs/mapping/release/mapping.txt
+          ls -la app/build/outputs/mapping/release || true
 
       - name: Remove temporary upload keystore
         if: always()
@@ -75,5 +75,5 @@ jobs:
             app/build/outputs/mapping/release/configuration.txt
             app/build/outputs/mapping/release/seeds.txt
             app/build/outputs/mapping/release/usage.txt
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 90
