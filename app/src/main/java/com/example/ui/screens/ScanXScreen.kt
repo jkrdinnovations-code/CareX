@@ -358,7 +358,7 @@ fun ScanXScreen(
                 moduleTitle = "Scan X • App Hygiene",
                 microSummary = "PackageManager local check • Play Protect guided",
                 apiEvidence = "Queries MAIN/LAUNCHER intents via PackageManager to inspect user-installed apps and surfaces system-adjacent packages separately. Opens OS App Info and Google Play Protect.",
-                privacyGuarantee = "No fake virus claims, no silent uninstalls (uses standard OS App Info / ACTION_DELETE), and zero QUERY_ALL_PACKAGES.",
+                privacyGuarantee = "No fake virus claims, no silent uninstalls (uses standard OS App Info), zero REQUEST_DELETE_PACKAGES, and zero QUERY_ALL_PACKAGES.",
             )
         }
     }

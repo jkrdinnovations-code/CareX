@@ -374,7 +374,7 @@ private fun DossierDeliverablesSection() {
             }
         }
 
-        // Deliverable 2: Care X v1.0.0 (Build 1)
+        // Deliverable 2: Care X (dynamic version via BuildConfig)
         CareXGlassCard(
             goldBorder = true,
             contentPadding = PaddingValues(14.dp),

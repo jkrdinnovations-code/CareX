@@ -68,7 +68,7 @@ import com.example.ui.theme.TextSecondary
 
 /**
  * Strict single-page, non-scrollable Manage Storage screen (ZERO SAF):
- * - Segmented switch between Local Cache + OS Storage Settings and User Apps (ACTION_DELETE).
+ * - Segmented switch between Local Cache + OS Storage Settings and User Apps (OS App Info).
  */
 @Composable
 fun ManageStorageScreen(
@@ -324,9 +324,16 @@ fun ManageStorageScreen(
                         appPendingUninstall = null
                         try {
                             context.startActivity(
-                                Intent(Intent.ACTION_DELETE, Uri.parse("package:${app.packageName}")),
+                                Intent(
+                                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    Uri.fromParts("package", app.packageName, null),
+                                ),
                             )
                         } catch (_: Exception) {
+                            try {
+                                context.startActivity(Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS))
+                            } catch (_: Exception) {
+                            }
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = MetallicGold, contentColor = NavyDeep),

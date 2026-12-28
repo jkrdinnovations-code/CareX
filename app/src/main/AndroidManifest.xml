@@ -5,15 +5,17 @@
     <!-- Minimal, Play-Store-safe permissions ONLY: -->
     <!-- 1. Optional runtime notification permission (requested strictly when user enables alerts). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- 2. Normal install-time permission required on Android 9+ for ACTION_DELETE uninstall prompt. -->
-    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- 2. Explicitly remove REQUEST_DELETE_PACKAGES so merged libraries cannot re-add it. -->
+    <uses-permission
+        android:name="android.permission.REQUEST_DELETE_PACKAGES"
+        tools:node="remove" />
     <!-- Explicitly ensure zero Advertising ID collection (Play Store Data Safety alignment). -->
     <uses-permission
         android:name="com.google.android.gms.permission.AD_ID"
         tools:node="remove" />
 
     <!-- Zero MANAGE_EXTERNAL_STORAGE, zero READ_EXTERNAL_STORAGE, zero READ_MEDIA_IMAGES, -->
-    <!-- zero QUERY_ALL_PACKAGES, zero INTERNET, zero Location, zero Camera, zero Tracking SDKs. -->
+    <!-- zero REQUEST_DELETE_PACKAGES, zero QUERY_ALL_PACKAGES, zero INTERNET, zero Location, zero Camera, zero Tracking SDKs. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
