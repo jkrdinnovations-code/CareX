@@ -1,5 +1,4 @@
-# Care X (com.jkrdinnovations.carex) - Production R8 / ProGuard Rules
-# Hardened for isMinifyEnabled = true (Full mode) with Jetpack Compose, Glance AppWidget, and serialization
+# Care X (com.jkrdinnovations.carex / com.example) - Production R8 / ProGuard Rules
 
 # 1. Stack traces, line numbers, annotations & @Keep
 -keepattributes SourceFile,LineNumberTable
@@ -10,10 +9,9 @@
     @androidx.annotation.Keep <methods>;
 }
 
-# 2. App entry points (MainActivity, Application, Activities, Services, Receivers)
--keep public class com.jkrdinnovations.carex.MainActivity {
-    public <init>(...);
-}
+# 2. App entry points (Both com.example & com.jkrdinnovations.carex)
+-keep public class com.example.MainActivity { *; }
+-keep public class com.jkrdinnovations.carex.MainActivity { *; }
 -keep public class * extends android.app.Application {
     public <init>();
 }
@@ -46,6 +44,7 @@
 -keep class androidx.glance.appwidget.** { *; }
 -keep class androidx.glance.state.** { *; }
 -keep class androidx.glance.action.** { *; }
+-keep class com.example.widget.** { *; }
 -keep class com.jkrdinnovations.carex.**widget** { *; }
 -keep class com.jkrdinnovations.carex.**Widget** { *; }
 
@@ -68,26 +67,31 @@
 
 # 6. Kotlinx serialization & JSON model safety
 -keepattributes *Annotation*,InnerClasses
--keep,includedescriptorclasses class com.jkrdinnovations.carex.**$$serializer { *; }
+-keep,includedescriptorclasses class **$$serializer { *; }
+-keepclassmembers class com.example.** {
+    *** Companion;
+}
 -keepclassmembers class com.jkrdinnovations.carex.** {
     *** Companion;
 }
--keepclassmembers class ** {
-    @kotlinx.serialization.Serializable <fields>;
-}
 
-# 7. Care X local data models, enums & ViewModels
+# 7. Local data models, enums & ViewModels
+-keep class com.example.data.** { *; }
+-keepclassmembers enum com.example.data.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
 -keep class com.jkrdinnovations.carex.data.** { *; }
 -keepclassmembers enum com.jkrdinnovations.carex.data.** {
     public static **[] values();
     public static ** valueOf(java.lang.String);
 }
--keep class com.jkrdinnovations.carex.**ViewModel** {
+-keep class **ViewModel** {
     public <init>(...);
     public *;
 }
 
-# 8. Suppressed warnings (kept minimal)
+# 8. Suppressed warnings
 -dontwarn androidx.glance.**
 -dontwarn androidx.datastore.**
 -dontwarn androidx.compose.**
