@@ -1,99 +1,114 @@
-# Care X (com.jkrdinnovations.carex / com.example) - Production R8 / ProGuard Rules
+# Care X (com.jkrdinnovations.carex) — Production R8 / ProGuard Rules
+# Hardened for R8 Full Mode (isMinifyEnabled = true) with Jetpack Compose, Glance AppWidget,
+# WorkManager / Room (transitive via Glance), androidx.startup, and ViewModel reflection.
 
-# 1. Stack traces, line numbers, annotations & @Keep
+# Preserve stack trace line numbers and generic/annotation metadata
 -keepattributes SourceFile,LineNumberTable
 -keepattributes *Annotation*,EnclosingMethod,InnerClasses,Signature,RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations,AnnotationDefault
 -keep @androidx.annotation.Keep class * { *; }
--keepclassmembers class * {
-    @androidx.annotation.Keep <fields>;
-    @androidx.annotation.Keep <methods>;
+
+# CRITICAL COLD-START FIX: Room / WorkManager (transitive via androidx.glance:glance-appwidget:1.1.1)
+# room-runtime 2.2.5 and work-runtime 2.7.1 consumer rules omit `{ <init>(); }`, causing R8 Full Mode
+# to strip androidx.work.impl.WorkDatabase_Impl.<init>() and InputMerger.<init>().
+# Without these rules, InitializationProvider.onCreate() crashes before MainActivity.onCreate().
+-keep class * extends androidx.room.RoomDatabase {
+    public <init>();
+    *;
+}
+-keep class androidx.work.impl.WorkDatabase_Impl {
+    public <init>();
+    *;
+}
+-keep class * extends androidx.work.InputMerger {
+    public <init>();
+}
+-keep public class * extends androidx.work.ListenableWorker {
+    public <init>(android.content.Context, androidx.work.WorkerParameters);
+}
+-keep class * extends androidx.work.Worker {
+    public <init>(android.content.Context, androidx.work.WorkerParameters);
+}
+-keep class androidx.work.WorkerParameters { *; }
+-keep class androidx.work.impl.background.systemjob.SystemJobService {
+    public <init>();
+}
+-keep class * implements androidx.startup.Initializer {
+    public <init>();
+    public *;
 }
 
-# 2. App entry points (Both com.example & com.jkrdinnovations.carex)
--keep public class com.example.MainActivity { *; }
--keep public class com.jkrdinnovations.carex.MainActivity { *; }
--keep public class * extends android.app.Application {
-    public <init>();
+# AndroidX Lifecycle ViewModel / AndroidViewModel reflective constructors (by viewModels())
+-keepclassmembers class * extends androidx.lifecycle.AndroidViewModel {
+    public <init>(android.app.Application);
 }
--keep public class * extends android.app.Activity {
-    public <init>(...);
-}
--keep public class * extends android.app.Service {
-    public <init>();
-}
--keep public class * extends android.content.BroadcastReceiver {
-    public <init>();
-}
--keep public class * extends android.appwidget.AppWidgetProvider {
+-keepclassmembers class * extends androidx.lifecycle.ViewModel {
     public <init>();
 }
 
-# 3. Jetpack Glance AppWidget, Receiver & ActionCallback
+# Jetpack Glance AppWidget, Receiver, ActionCallback & internal state/protobuf
 -keep class * extends androidx.glance.appwidget.GlanceAppWidget {
-    public <init>(...);
+    public <init>();
     public *;
 }
 -keep class * extends androidx.glance.appwidget.GlanceAppWidgetReceiver {
-    public <init>(...);
+    public <init>();
     public *;
 }
 -keep class * implements androidx.glance.appwidget.action.ActionCallback {
-    public <init>(...);
+    public <init>();
     public *;
 }
 -keep class androidx.glance.appwidget.** { *; }
 -keep class androidx.glance.state.** { *; }
 -keep class androidx.glance.action.** { *; }
--keep class com.example.widget.** { *; }
--keep class com.jkrdinnovations.carex.**widget** { *; }
--keep class com.jkrdinnovations.carex.**Widget** { *; }
+-keepclassmembers class * extends androidx.glance.appwidget.protobuf.GeneratedMessageLite {
+    <fields>;
+}
+-keepclassmembers class * extends androidx.datastore.preferences.protobuf.GeneratedMessageLite {
+    <fields>;
+}
+-keep class com.jkrdinnovations.carex.widget.WidgetXGlanceWidget { *; }
+-keep class com.jkrdinnovations.carex.widget.WidgetXGlanceReceiver { *; }
+-keep class com.jkrdinnovations.carex.widget.WidgetXRefreshAction { *; }
+-dontwarn androidx.glance.**
+-dontwarn androidx.datastore.**
 
-# 4. Jetpack Compose runtime & compiler metadata
+# Jetpack Compose runtime & compiler-generated metadata
+-dontwarn androidx.compose.**
 -keepclassmembers class * {
     @androidx.compose.runtime.Composable *;
 }
 -keep class androidx.compose.runtime.Composer { *; }
 -keep class androidx.compose.runtime.snapshots.** { *; }
--keep class androidx.compose.runtime.internal.** { *; }
 
-# 5. Kotlin coroutines & reflection safety
+# Kotlin coroutines & serialization metadata safety
 -keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}
 -keepnames class kotlinx.coroutines.CoroutineExceptionHandler {}
--keepclassmembers class kotlinx.coroutines.** {
-    volatile <fields>;
+-dontwarn kotlinx.coroutines.**
+-if @kotlinx.serialization.Serializable class **
+-keepclassmembers class <1> {
+    static <1>$Companion Companion;
 }
--keep class kotlin.reflect.** { *; }
--keep class kotlin.Metadata { *; }
+-if @kotlinx.serialization.Serializable class **
+-keepclasseswithmembers class <1>$Companion {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keepattributes *Annotation*
+-dontwarn kotlinx.serialization.**
 
-# 6. Kotlinx serialization & JSON model safety
--keepattributes *Annotation*,InnerClasses
--keep,includedescriptorclasses class **$$serializer { *; }
--keepclassmembers class com.example.** {
-    *** Companion;
-}
--keepclassmembers class com.jkrdinnovations.carex.** {
-    *** Companion;
-}
-
-# 7. Local data models, enums & ViewModels
--keep class com.example.data.** { *; }
--keepclassmembers enum com.example.data.** {
-    public static **[] values();
-    public static ** valueOf(java.lang.String);
-}
--keep class com.jkrdinnovations.carex.data.** { *; }
+# Care X local data models & enums (Widget X, AuditSnapshot history)
+-keepclassmembers class com.jkrdinnovations.carex.data.** { *; }
 -keepclassmembers enum com.jkrdinnovations.carex.data.** {
     public static **[] values();
     public static ** valueOf(java.lang.String);
 }
--keep class **ViewModel** {
-    public <init>(...);
+
+# Android entry points
+-keep public class com.jkrdinnovations.carex.MainActivity { *; }
+-keep public class * extends android.app.Application {
+    public <init>();
     public *;
 }
-
-# 8. Suppressed warnings
--dontwarn androidx.glance.**
--dontwarn androidx.datastore.**
--dontwarn androidx.compose.**
--dontwarn kotlinx.coroutines.**
--dontwarn kotlinx.serialization.**
+-keep public class * extends android.appwidget.AppWidgetProvider {
+    public <init>();
+}

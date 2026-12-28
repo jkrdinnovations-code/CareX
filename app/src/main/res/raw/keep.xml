@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/carex_splash_screen,@drawable/carex_hero_banner,@drawable/carex_logo_emblem,@drawable/ic_launcher_foreground,@drawable/ic_carex_adaptive_fg"
+    tools:shrinkMode="safe" />

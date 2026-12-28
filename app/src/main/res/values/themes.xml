@@ -3,7 +3,5 @@
     <style name="Theme.MyApplication" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/carex_navy</item>
         <item name="android:colorBackground">@color/carex_navy</item>
-        <item name="android:statusBarColor">@color/carex_navy</item>
-        <item name="android:navigationBarColor">@color/carex_navy</item>
     </style>
 </resources>
